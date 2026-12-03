@@ -41,3 +41,18 @@ export interface LeadDetail {
   lead: Lead;
   estimates: Estimate[];
 }
+
+export interface AiDraftResponse {
+  draft: {
+    language: string;
+    summary: string;
+    lineItems: Array<{ serviceId: string; quantity: number }>;
+    replyMessage: string;
+  };
+  totals: {
+    lineItems: EstimateLineItem[];
+    totalCents: number;
+  };
+  model: string;
+  promptVersion: string;
+}
