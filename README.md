@@ -51,4 +51,5 @@ npm test
 - `POST /api/leads` — Validates `{ name, email, message }`, saves lead with status `new`, returns `201`
 - `GET /api/leads?status=` — Lists leads newest first, optionally filtered by `status` (`new` | `quoted`)
 - `GET /api/leads/:id` — Returns `{ lead, estimates }` (`400` on invalid id, `404` if not found)
+- `POST /api/leads/:id/estimates` — Validates `{ lineItems, replyMessage, aiDraft? }`, calculates totals on the server, saves the estimate, and marks the lead `quoted` (`201`)
 

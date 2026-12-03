@@ -163,4 +163,90 @@ describe('Leads API', () => {
       },
     });
   });
+
+  it('POST /api/leads/:id/estimates saves server-calculated totals and marks lead quoted', async () => {
+    const service = await ServiceModel.create({
+      name: 'Standard Home Cleaning',
+      unitPriceCents: 12000,
+      unit: 'visit',
+    });
+    const lead = await LeadModel.create({
+      name: 'Taylor Brown',
+      email: 'taylor@example.com',
+      message: 'Please send an estimate for 2 standard cleanings.',
+      status: 'new',
+    });
+
+    const response = await request(app)
+      .post(`/api/leads/${lead._id}/estimates`)
+      .send({
+        lineItems: [
+          {
+            serviceId: service._id.toString(),
+            quantity: 2,
+            unitPriceCents: 1,
+            lineTotalCents: 2,
+          },
+        ],
+        totalCents: 2,
+        replyMessage: 'Happy to help! Here is your estimate.',
+      });
+
+    expect(response.status).toBe(201);
+    expect(response.body.estimate.totalCents).toBe(24000);
+    expect(response.body.estimate.lineItems[0]).toMatchObject({
+      serviceId: service._id.toString(),
+      name: 'Standard Home Cleaning',
+      quantity: 2,
+      unitPriceCents: 12000,
+      lineTotalCents: 24000,
+    });
+
+    const updatedLead = await LeadModel.findById(lead._id).lean();
+    expect(updatedLead?.status).toBe('quoted');
+  });
+
+  it('POST /api/leads/:id/estimates returns 400 for an unknown service', async () => {
+    const lead = await LeadModel.create({
+      name: 'Taylor Brown',
+      email: 'taylor@example.com',
+      message: 'Please send an estimate for cleaning.',
+      status: 'new',
+    });
+    const unknownServiceId = new mongoose.Types.ObjectId().toString();
+
+    const response = await request(app)
+      .post(`/api/leads/${lead._id}/estimates`)
+      .send({
+        lineItems: [{ serviceId: unknownServiceId, quantity: 1 }],
+        replyMessage: 'Here is your estimate.',
+      });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+  });
+
+  it('POST /api/leads/:id/estimates returns 404 for an unknown lead', async () => {
+    const unknownLeadId = new mongoose.Types.ObjectId().toString();
+    const service = await ServiceModel.create({
+      name: 'Standard Home Cleaning',
+      unitPriceCents: 12000,
+      unit: 'visit',
+    });
+
+    const response = await request(app)
+      .post(`/api/leads/${unknownLeadId}/estimates`)
+      .send({
+        lineItems: [{ serviceId: service._id.toString(), quantity: 1 }],
+        replyMessage: 'Here is your estimate.',
+      });
+
+    expect(response.status).toBe(404);
+    expect(response.body).toEqual({
+      error: {
+        code: 'NOT_FOUND',
+        message: 'Lead not found',
+      },
+    });
+  });
 });

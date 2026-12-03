@@ -23,3 +23,23 @@ export const leadIdParamSchema = z.object({
     .string()
     .refine((val) => mongoose.Types.ObjectId.isValid(val), 'Invalid lead id'),
 });
+
+export const createEstimateBodySchema = z.object({
+  lineItems: z.array(
+    z.object({
+      serviceId: z.string().trim().min(1, 'serviceId is required'),
+      quantity: z
+        .number()
+        .int('Quantity must be a whole number')
+        .min(1, 'Quantity must be at least 1')
+        .max(100, 'Quantity must be at most 100'),
+    }),
+  ),
+  replyMessage: z.string().trim().min(1, 'Reply message is required'),
+  aiDraft: z
+    .object({
+      model: z.string().trim().min(1),
+      promptVersion: z.string().trim().min(1),
+    })
+    .optional(),
+});
