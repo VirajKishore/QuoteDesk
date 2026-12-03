@@ -1,20 +1,17 @@
-import { Container, Typography } from '@mui/material';
 import { Route, Routes } from 'react-router-dom';
-
-function HomePage() {
-  return (
-    <Container maxWidth="md" sx={{ py: 4 }}>
-      <Typography variant="h4" component="h1">
-        QuoteDesk
-      </Typography>
-    </Container>
-  );
-}
+import { Layout } from './components/Layout.tsx';
+import { InboxPage } from './pages/InboxPage.tsx';
+import { LeadDetailPage } from './pages/LeadDetailPage.tsx';
+import { RequestPage } from './pages/RequestPage.tsx';
 
 export function App() {
   return (
     <Routes>
-      <Route path="/" element={<HomePage />} />
+      <Route element={<Layout />}>
+        <Route path="/" element={<InboxPage />} />
+        <Route path="/request" element={<RequestPage />} />
+        <Route path="/leads/:id" element={<LeadDetailPage />} />
+      </Route>
     </Routes>
   );
 }
