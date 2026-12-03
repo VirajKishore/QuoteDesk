@@ -1,12 +1,23 @@
 import express, { type Express } from 'express';
 import { pinoHttp } from 'pino-http';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
-import { leadsRouter } from './routes/leads.js';
+import { createLeadsRouter } from './routes/leads.js';
 import { servicesRouter } from './routes/services.js';
+import type { AiService } from './services/ai/index.js';
+
+export interface CreateAppOptions {
+  aiService?: AiService;
+  registerExtraRoutes?: (app: Express) => void;
+}
 
 export function createApp(
-  registerExtraRoutes?: (app: Express) => void,
+  optionsOrRegister?: CreateAppOptions | ((app: Express) => void),
 ): Express {
+  const options: CreateAppOptions =
+    typeof optionsOrRegister === 'function'
+      ? { registerExtraRoutes: optionsOrRegister }
+      : (optionsOrRegister ?? {});
+
   const app = express();
 
   app.use(
@@ -21,9 +32,9 @@ export function createApp(
   });
 
   app.use('/api/services', servicesRouter);
-  app.use('/api/leads', leadsRouter);
+  app.use('/api/leads', createLeadsRouter(options.aiService));
 
-  registerExtraRoutes?.(app);
+  options.registerExtraRoutes?.(app);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
