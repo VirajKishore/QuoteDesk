@@ -1,6 +1,7 @@
 import express, { type Express } from 'express';
 import { pinoHttp } from 'pino-http';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { leadsRouter } from './routes/leads.js';
 import { servicesRouter } from './routes/services.js';
 
 export function createApp(
@@ -20,6 +21,7 @@ export function createApp(
   });
 
   app.use('/api/services', servicesRouter);
+  app.use('/api/leads', leadsRouter);
 
   registerExtraRoutes?.(app);
 

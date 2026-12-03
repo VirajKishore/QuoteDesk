@@ -44,3 +44,11 @@ npm run lint
 npm run typecheck
 npm test
 ```
+
+## API
+- `GET /api/health` — Returns `{ status: "ok" }`
+- `GET /api/services` — Returns all services sorted by `name`
+- `POST /api/leads` — Validates `{ name, email, message }`, saves lead with status `new`, returns `201`
+- `GET /api/leads?status=` — Lists leads newest first, optionally filtered by `status` (`new` | `quoted`)
+- `GET /api/leads/:id` — Returns `{ lead, estimates }` (`400` on invalid id, `404` if not found)
+

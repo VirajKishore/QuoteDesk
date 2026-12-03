@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
+import { ZodError } from 'zod';
 
 export class AppError extends Error {
   readonly code: string;
@@ -31,6 +32,17 @@ export function errorHandler(
       error: {
         code: err.code,
         message: err.message,
+      },
+    });
+    return;
+  }
+
+  if (err instanceof ZodError) {
+    const message = err.issues.map((issue) => issue.message).join('; ');
+    res.status(400).json({
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: message || 'Validation failed',
       },
     });
     return;
